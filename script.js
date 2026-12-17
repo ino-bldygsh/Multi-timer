@@ -146,7 +146,7 @@ function renderMainTimers() {
         </div>
         <div class="set-info">
           ${t.setCount}セット目<br/>
-          ${t.lapInSet}ラップ目<br/>
+          ${t.lapInSet + 1}ラップ目<br/>
           総 ${t.totalLaps} ラップ
         </div>
         ${t.running ? `<button class="btn-add-sub" data-action="spawn" data-id="${t.id}">追加</button>` : ""}
