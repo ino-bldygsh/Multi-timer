@@ -35,7 +35,7 @@ function getCurrentLapElapsed(t) {
 function createTimer(name = "") {
   const t = {
     id: nextId++,
-    name: name || `選手 ${nextId - 1}`,
+    name: name || "NAME",
     running: false,
     startTime: 0,
     accumulated: 0,
@@ -240,6 +240,10 @@ timerGrid.addEventListener("click", (e) => {
   if (action === "spawn") spawnSubTimer(t);
 });
 
+timerGrid.addEventListener("focusin", (e) => {
+  if (e.target.classList.contains("name-input")) e.target.select();
+});
+
 timerGrid.addEventListener("input", (e) => {
   if (!e.target.classList.contains("name-input")) return;
   const id = Number(e.target.dataset.id);
@@ -262,6 +266,10 @@ subTimerArea.addEventListener("click", (e) => {
     subTimers.splice(idx, 1);
     renderSubTimers();
   }
+});
+
+subTimerArea.addEventListener("focusin", (e) => {
+  if (e.target.classList.contains("sub-name")) e.target.select();
 });
 
 subTimerArea.addEventListener("input", (e) => {
