@@ -4,7 +4,6 @@ let nextId = 1;
 let nextSubId = 1;
 
 const timerGrid = document.getElementById("timerGrid");
-const subTimerArea = document.getElementById("subTimerArea");
 
 // 時間のフォーマット (MM:SS.cc)
 function formatTime(ms) {
@@ -181,7 +180,8 @@ function renderMainTimers() {
     `;
     const subList = document.createElement("div");
     subList.className = "timer-sublist";
-    group.append(card, subList);
+    card.appendChild(subList);
+    group.appendChild(card);
     timerGrid.appendChild(group);
   });
   renderSubTimers();
@@ -195,7 +195,7 @@ function renderSubTimers() {
 
   subTimers.forEach((s) => {
     const subList = timerGrid.querySelector(
-      `.timer-group[data-timer-id="${s.parentId}"] .timer-sublist`
+      `.timer-group[data-timer-id="${s.parentId}"] .timer-card .timer-sublist`
     );
     if (!subList) return;
 
