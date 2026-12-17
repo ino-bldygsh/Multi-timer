@@ -43,6 +43,19 @@ body {
   padding: 10px;
 }
 
+.timer-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.timer-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 @media (max-width: 600px) {
   .timer-grid {
     grid-template-columns: 1fr;

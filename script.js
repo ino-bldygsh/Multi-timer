@@ -109,6 +109,7 @@ function spawnSubTimer(parent) {
   const currentElapsed = getElapsed(parent);
   const sub = {
     id: nextSubId++,
+    parentId: parent.id,
     name: parent.name,
     running: parent.running,
     startTime: performance.now(),
@@ -128,6 +129,10 @@ function spawnSubTimer(parent) {
 function renderMainTimers() {
   timerGrid.innerHTML = "";
   timers.forEach((t) => {
+    const group = document.createElement("div");
+    group.className = "timer-group";
+    group.dataset.timerId = t.id;
+
     const card = document.createElement("div");
     card.className = "timer-card";
 
@@ -174,14 +179,26 @@ function renderMainTimers() {
         }
       </div>
     `;
-    timerGrid.appendChild(card);
+    const subList = document.createElement("div");
+    subList.className = "timer-sublist";
+    group.append(card, subList);
+    timerGrid.appendChild(group);
   });
+  renderSubTimers();
 }
 
-// サブタイマー（引き継ぎバー）描画
+// 追加タイマーを元のタイマーのカード直下に描画
 function renderSubTimers() {
-  subTimerArea.innerHTML = "";
+  timerGrid.querySelectorAll(".timer-sublist").forEach((list) => {
+    list.innerHTML = "";
+  });
+
   subTimers.forEach((s) => {
+    const subList = timerGrid.querySelector(
+      `.timer-group[data-timer-id="${s.parentId}"] .timer-sublist`
+    );
+    if (!subList) return;
+
     const pill = document.createElement("div");
     pill.className = "sub-pill";
     pill.innerHTML = `
@@ -196,7 +213,7 @@ function renderSubTimers() {
         <button class="sub-btn del" data-sub-action="del" data-sub-id="${s.id}">×</button>
       </div>
     `;
-    subTimerArea.appendChild(pill);
+    subList.appendChild(pill);
   });
 }
 
@@ -225,6 +242,22 @@ function tick() {
 timerGrid.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
+
+  if (btn.dataset.subAction) {
+    const id = Number(btn.dataset.subId);
+    const idx = subTimers.findIndex((item) => item.id === id);
+    if (idx === -1) return;
+
+    const action = btn.dataset.subAction;
+    if (action === "lap") recordLap(subTimers[idx], false);
+    if (action === "setlap") recordLap(subTimers[idx], true);
+    if (action === "del") {
+      subTimers.splice(idx, 1);
+      renderSubTimers();
+    }
+    return;
+  }
+
   const id = Number(btn.dataset.id);
   const t = timers.find((item) => item.id === id);
   if (!t) return;
@@ -242,49 +275,31 @@ timerGrid.addEventListener("click", (e) => {
 
 timerGrid.addEventListener("focusin", (e) => {
   if (e.target.classList.contains("name-input")) e.target.select();
-});
-
-timerGrid.addEventListener("input", (e) => {
-  if (!e.target.classList.contains("name-input")) return;
-  const id = Number(e.target.dataset.id);
-  const t = timers.find((item) => item.id === id);
-  if (t) t.name = e.target.value;
-});
-
-// イベント委譲：サブタイマー
-subTimerArea.addEventListener("click", (e) => {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  const id = Number(btn.dataset.subId);
-  const idx = subTimers.findIndex((item) => item.id === id);
-  if (idx === -1) return;
-
-  const action = btn.dataset.subAction;
-  if (action === "lap") recordLap(subTimers[idx], false);
-  if (action === "setlap") recordLap(subTimers[idx], true);
-  if (action === "del") {
-    subTimers.splice(idx, 1);
-    renderSubTimers();
-  }
-});
-
-subTimerArea.addEventListener("focusin", (e) => {
   if (e.target.classList.contains("sub-name")) e.target.select();
 });
 
-subTimerArea.addEventListener("input", (e) => {
-  if (!e.target.classList.contains("sub-name")) return;
-  const id = Number(e.target.dataset.subId);
-  const s = subTimers.find((item) => item.id === id);
-  if (s) s.name = e.target.value;
+timerGrid.addEventListener("input", (e) => {
+  if (e.target.classList.contains("name-input")) {
+    const id = Number(e.target.dataset.id);
+    const t = timers.find((item) => item.id === id);
+    if (t) t.name = e.target.value;
+  } else if (e.target.classList.contains("sub-name")) {
+    const id = Number(e.target.dataset.subId);
+    const s = subTimers.find((item) => item.id === id);
+    if (s) s.name = e.target.value;
+  }
 });
 
 // 下部バー操作
 document.getElementById("btnAdd").addEventListener("click", () => createTimer());
 document.getElementById("btnRemove").addEventListener("click", () => {
   if (timers.length > 1) {
-    timers.pop();
+    const removed = timers.pop();
+    for (let i = subTimers.length - 1; i >= 0; i--) {
+      if (subTimers[i].parentId === removed.id) subTimers.splice(i, 1);
+    }
     renderMainTimers();
+    renderSubTimers();
   }
 });
 document.getElementById("btnAllToggle").addEventListener("click", () => {
