@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>陸上部 マルチタイマー</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <span class="app-title">TRACK MULTI TIMER</span>
+    <span id="clock" class="clock"></span>
+  </header>
+
+  <!-- メインの2列タイマーグリッド -->
+  <main id="timerGrid" class="timer-grid"></main>
+
+  <!-- 「追加」を押したときにタイムを引き継いで表示されるサブタイマー欄 -->
+  <section id="subTimerArea" class="sub-timer-area"></section>
+
+  <!-- 下部コントロールバー -->
+  <nav class="bottom-bar">
+    <button id="btnExport" class="bar-btn" title="記録を表示・コピー">一覧</button>
+    <button id="btnAdd" class="bar-btn" title="タイマーを追加">＋</button>
+    <button id="btnAllToggle" class="bar-btn primary-circle" title="全員スタート/ストップ">●</button>
+    <button id="btnRemove" class="bar-btn" title="最後のタイマーを削除">－</button>
+    <button id="btnAllReset" class="bar-btn" title="全員リセット">↻</button>
+  </nav>
+
+  <!-- 記録出力モーダル -->
+  <div id="logModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>計測ログ一覧</h2>
+        <button id="btnCloseModal" class="close-btn">×</button>
+      </div>
+      <textarea id="logText" readonly></textarea>
+      <div class="modal-actions">
+        <button id="btnCopyLog" class="action-btn">クリップボードにコピー</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
